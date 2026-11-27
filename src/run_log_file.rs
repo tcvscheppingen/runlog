@@ -7,14 +7,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const HEADERS: [&str; 4] = ["Date", "Distance", "Duration", "Pace"];
+const HEADERS: [&str; 4] = ["Date", "Distance", "Time", "Pace"];
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct Record<'a> {
     pub date: &'a str,
     pub distance: &'a str,
-    pub duration: f64,
+    pub time: f64,
     pub pace: &'a str,
 }
 
@@ -68,7 +68,7 @@ pub fn add_record(path: &Path, record: Record) -> Result<(), Box<dyn Error>> {
     writer.serialize(Record {
         date: record.date,
         distance: record.distance,
-        duration: record.duration,
+        time: record.time,
         pace: record.pace,
     })?;
 
@@ -88,7 +88,7 @@ mod tests {
             .serialize(Record {
                 date: "2026-11-16",
                 distance: "3.16",
-                duration: 18.0,
+                time: 18.0,
                 pace: "5:42",
             })
             .unwrap();

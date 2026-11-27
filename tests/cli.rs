@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 
 use rstest::rstest;
 
-const LOG_HEADER: &str = "Date,Distance,Duration,Pace\n";
+const LOG_HEADER: &str = "Date,Distance,Time,Pace\n";
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -47,11 +47,11 @@ fn stderr(output: &Output) -> String {
 #[case::whole_minutes("18")]
 #[case::minutes_and_seconds("18:00")]
 #[case::hours_minutes_and_seconds("0:18:00")]
-fn valid_route_prints_distance_and_pace(#[case] duration: &str) {
+fn valid_route_prints_distance_and_pace(#[case] time: &str) {
     let path = fixture("onthegomap-3.1-km-route.gpx");
     let path = path.to_str().unwrap();
 
-    let output = run(&["pace", "--route", path, "--duration", duration]);
+    let output = run(&["pace", "--route", path, "--time", time]);
 
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
     assert_eq!(
@@ -86,7 +86,7 @@ fn no_subcommand_prints_clap_help() {
 }
 
 #[test]
-fn route_without_duration_prints_distance() {
+fn route_without_time_prints_distance() {
     let path = fixture("onthegomap-3.1-km-route.gpx");
     let path = path.to_str().unwrap();
 
@@ -97,8 +97,8 @@ fn route_without_duration_prints_distance() {
 }
 
 #[test]
-fn duration_without_route_fails() {
-    let output = run(&["pace", "--duration", "18:00"]);
+fn time_without_route_fails() {
+    let output = run(&["pace", "--time", "18:00"]);
 
     assert_eq!(output.status.code(), Some(2));
     assert!(
@@ -111,17 +111,17 @@ fn duration_without_route_fails() {
 #[rstest]
 #[case::non_numeric("abc", "Invalid minutes 'abc'")]
 #[case::minutes_of_sixty_with_hours("1:60:00", "Minutes must be less than 60")]
-fn invalid_duration_fails_without_panic(#[case] duration: &str, #[case] reason: &str) {
+fn invalid_time_fails_without_panic(#[case] time: &str, #[case] reason: &str) {
     let path = fixture("onthegomap-3.1-km-route.gpx");
     let path = path.to_str().unwrap();
 
-    let output = run(&["pace", "--route", path, "--duration", duration]);
+    let output = run(&["pace", "--route", path, "--time", time]);
 
     assert_eq!(output.status.code(), Some(2));
 
     let stderr = stderr(&output);
     assert!(
-        stderr.contains(&format!("invalid value '{duration}' for '--duration")),
+        stderr.contains(&format!("invalid value '{time}' for '--time")),
         "got: {stderr}"
     );
     assert!(stderr.contains(reason), "got: {stderr}");
@@ -136,7 +136,7 @@ fn broken_gpx_file_fails_without_panic(#[case] name: &str, #[case] expected: &st
     let path = fixture(name);
     let path = path.to_str().unwrap();
 
-    let output = run(&["pace", "--route", path]);
+    let output = run(&["distance",  path]);
 
     assert_eq!(output.status.code(), Some(1));
     assert!(
@@ -211,19 +211,19 @@ fn init_cannot_be_combined_with_route() {
 #[case::matches_fixture_route("3.16", "18", "Total distance: 3.16 km\nPace: 5:42 min/km")]
 #[case::whole_kilometres("10", "50:00", "Total distance: 10.00 km\nPace: 5:00 min/km")]
 #[case::with_hours("21.1", "1:45:30", "Total distance: 21.10 km\nPace: 5:00 min/km")]
-fn distance_with_duration_prints_pace(
+fn distance_with_time_prints_pace(
     #[case] distance: &str,
-    #[case] duration: &str,
+    #[case] time: &str,
     #[case] expected: &str,
 ) {
-    let output = run(&["pace", "--distance", distance, "--duration", duration]);
+    let output = run(&["pace", "--distance", distance, "--time", time]);
 
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
     assert_eq!(stdout(&output).trim(), expected);
 }
 
 #[test]
-fn distance_without_duration_prints_distance() {
+fn distance_without_time_prints_distance() {
     let output = run(&["pace", "--distance", "5"]);
 
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));

@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .subcommand(
             generate_pace_args(Command::new("pace"), false)
-                .about("use a route and duration to calculate the distance and pace of a run"),
+                .about("use a route and time to calculate the distance and pace of a run"),
         )
         .subcommand(
             Command::new("init")
@@ -74,19 +74,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("Created {}", filename.display());
         }
         Some(("pace", pace_matches)) => {
-            let duration = pace_matches.get_one::<f64>("duration").copied();
+            let time = pace_matches.get_one::<f64>("time").copied();
 
             let distance: f64 = get_distance(pace_matches)?;
             println!("Total distance: {}", get_formatted_distance(distance));
 
-            if let Some(duration) = duration {
-                let pace: f64 = calculate_pace(distance, duration);
+            if let Some(time) = time {
+                let pace: f64 = calculate_pace(distance, time);
 
                 println!("Pace: {}", format_pace(pace));
             }
         }
         Some(("add", add_matches)) => {
-            let duration = add_matches.get_one::<f64>("duration").copied();
+            let time = add_matches.get_one::<f64>("time").copied();
 
             let distance: f64 = get_distance(add_matches)?;
 
@@ -98,20 +98,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             let formatted_distance = get_formatted_distance(distance);
 
-            if let Some(duration) = duration {
-                let pace: f64 = calculate_pace(distance, duration);
+            if let Some(time) = time {
+                let pace: f64 = calculate_pace(distance, time);
                 let pace: String = format_pace(pace);
                 let record: Record = Record {
                     date: &current_date.to_string(),
                     distance: &formatted_distance,
-                    duration, // TODO: use HH:MM:SS format.
+                    time, // TODO: use HH:MM:SS format.
                     pace: &pace,
                 };
 
                 println!(
                     "Added record: {}, {}, {} to '{}'",
                     formatted_distance,
-                    duration,
+                    time,
                     pace,
                     path.display()
                 );
@@ -147,7 +147,7 @@ fn get_distance(matches: &ArgMatches) -> Result<f64, String> {
     }
 }
 
-fn generate_pace_args(cmd: Command, duration_required: bool) -> Command {
+fn generate_pace_args(cmd: Command, time_required: bool) -> Command {
     cmd.arg(
         Arg::new("route")
             .value_parser(value_parser!(PathBuf))
@@ -162,11 +162,11 @@ fn generate_pace_args(cmd: Command, duration_required: bool) -> Command {
             .help("Distance of the run in kilometres"),
     )
     .arg(
-        Arg::new("duration")
-            .value_parser(duration::parse_duration)
-            .short('d')
-            .long("duration")
-            .required(duration_required)
+        Arg::new("time")
+            .value_parser(duration::parse_time)
+            .short('t')
+            .long("time")
+            .required(time_required)
             .help("Use with --route or --distance to get the average pace of the run"),
     )
     .group(

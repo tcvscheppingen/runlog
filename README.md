@@ -53,13 +53,13 @@ Enable the git hooks so formatting, clippy and the tests run before every commit
 
 Use `runlog` with a gpx file you created. You can create one with a website like: [How far did I run?](https://onthegomap.com/#/create).
 
-Calculate the distance of a route and the average pace based on a specified duration:
+Calculate the distance of a route and the average pace based on a specified time:
 
 ```bash
-  runlog pace -r name-of-gpx-file.gpx -d HH:MM:SS # Replace HH:MM:SS with the duration of the run.
+  runlog pace -r name-of-gpx-file.gpx -d HH:MM:SS # Replace HH:MM:SS with the time of the run.
 ```
 
-The duration input can be used as follows:
+The time input can be used as follows:
 
 - `HH:MM:SS` for example: `02:35:36`, where the leading `0` can be left out.
 - `MM:SS` for example: `35:36`.
@@ -83,6 +83,6 @@ runlog init name-of-running-log.csv
 You can add records to the log with the following command:
 
 ```bash
-runlog add --route path/to/gpx-file.gpx --duration 2:35:36 name-of-running-log.csv
+runlog add --route path/to/gpx-file.gpx --time 2:35:36 name-of-running-log.csv
 ```
 You can leave the name of the running log blank to use the default `running-log.csv`
