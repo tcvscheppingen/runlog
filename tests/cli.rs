@@ -136,7 +136,7 @@ fn broken_gpx_file_fails_without_panic(#[case] name: &str, #[case] expected: &st
     let path = fixture(name);
     let path = path.to_str().unwrap();
 
-    let output = run(&["distance",  path]);
+    let output = run(&["distance", path]);
 
     assert_eq!(output.status.code(), Some(1));
     assert!(
